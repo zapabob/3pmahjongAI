@@ -1,0 +1,155 @@
+project_name: "3人麻雀AI (Mahjong 3-Player AI)"
+version: "1.0.0"
+creation_date: "2025-10-15"
+
+description: |
+  Pygame GUIと機械学習AIを搭載した3人麻雀ゲーム。
+  索子(s)・萬子(m)・筒子(p)表記、北抜きあり三麻ルール。
+  ルールベースAIと深層学習AIのハイブリッド評価関数を実装。
+
+game_rules:
+  players: 3
+  notation:
+    manzu: "m"  # 萬子
+    pinzu: "p"  # 筒子
+    souzu: "s"  # 索子
+  sanma_rules:
+    kita_nuki: true  # 北抜きあり
+    manzu_range: [2, 8]  # 萬子は2-8のみ使用
+    initial_hand: 13  # 配牌13枚
+    initial_points: 25000  # 開始点25000点
+    tsumo_loss: false  # ツモ損なし
+    dora_indicators: 1  # ドラ表示牌1枚
+  
+  yaku_list:
+    basic:
+      - "立直 (Riichi)"
+      - "一発 (Ippatsu)"
+      - "門前清自摸和 (Menzen Tsumo)"
+      - "平和 (Pinfu)"
+      - "断么九 (Tanyao)"
+      - "一盃口 (Iipeikou)"
+      - "役牌 (Yakuhai)"
+    intermediate:
+      - "三色同順 (Sanshoku)"
+      - "一気通貫 (Ittsu)"
+      - "混全帯么九 (Chanta)"
+      - "七対子 (Chiitoitsu)"
+      - "対々和 (Toitoi)"
+      - "三暗刻 (San Ankou)"
+    advanced:
+      - "混一色 (Honitsu)"
+      - "清一色 (Chinitsu)"
+      - "小三元 (Shou Sangen)"
+      - "混老頭 (Honroutou)"
+
+technical_stack:
+  language: "Python 3.10+"
+  frameworks:
+    gui: "Pygame 2.5.0+"
+    ml: "PyTorch 2.0.0+ (CUDA12)"
+    mahjong: "mahjong 1.2.0+"
+  hardware:
+    gpu: "NVIDIA RTX3060 or higher"
+    cuda: "CUDA 12.x"
+    vram: "6GB+ recommended"
+
+ai_architecture:
+  rule_based:
+    description: "基本的なルールベースAI（初期対戦相手）"
+    features:
+      - "向聴数計算（mahjongライブラリ使用）"
+      - "シンプルな打牌選択ロジック"
+      - "基本的なリーチ判断"
+  
+  ml_based:
+    description: "深層強化学習AI（DQN/PPO）"
+    model: "Deep Q-Network (DQN)"
+    input_encoding:
+      - "手牌の状態 (34次元 x カテゴリカル)"
+      - "捨て牌情報 (3プレイヤー分)"
+      - "ドラ表示牌"
+      - "現在の点数・順位"
+      - "場の状態（東1局など）"
+    output:
+      - "打牌選択（最大14枚から選択）"
+      - "リーチ判断（二値）"
+      - "鳴き判断（ポン/チー/カン）"
+    training:
+      method: "Self-play reinforcement learning"
+      batch_size: 64
+      replay_buffer: 100000
+      learning_rate: 0.0001
+      gamma: 0.99
+  
+  hybrid:
+    description: "ルールベース評価 + NN評価のハイブリッド"
+    formula: "final_score = alpha * rule_score + (1 - alpha) * nn_score"
+    alpha_adjustment: "状況に応じて動的調整"
+
+modules:
+  core:
+    - name: "tile.py"
+      description: "牌クラス（1-9m/p/s, 字牌, 赤ドラ）"
+    - name: "game_state.py"
+      description: "ゲーム状態管理（山牌、手牌、捨て牌、ドラ）"
+    - name: "rules.py"
+      description: "3人麻雀ルール実装"
+    - name: "yaku.py"
+      description: "役判定システム"
+  
+  ai:
+    - name: "base_ai.py"
+      description: "AI基底クラス"
+    - name: "evaluator.py"
+      description: "評価関数（mahjongライブラリ統合）"
+    - name: "rule_based_ai.py"
+      description: "ルールベースAI"
+    - name: "ml_ai.py"
+      description: "機械学習AI（DQN）"
+    - name: "hybrid_ai.py"
+      description: "ハイブリッドAI"
+    - name: "trainer.py"
+      description: "自己対戦学習システム"
+  
+  gui:
+    - name: "renderer.py"
+      description: "Pygame描画エンジン"
+    - name: "input_handler.py"
+      description: "入力ハンドラー"
+    - name: "assets/"
+      description: "画像リソース"
+  
+  utils:
+    - name: "checkpoint.py"
+      description: "電源断保護システム"
+    - name: "logger.py"
+      description: "実装ログ自動保存"
+
+checkpoint_system:
+  auto_save_interval: 300  # 5分間隔
+  backup_rotation: 10  # 最大10個のバックアップ
+  emergency_save: true  # Ctrl+C時の緊急保存
+  save_format:
+    - "JSON (メタデータ)"
+    - "Pickle (完全な状態)"
+  recovery:
+    enabled: true
+    auto_detect: true
+
+development_workflow:
+  phase_1: "コアモジュール実装"
+  phase_2: "ルールベースAI実装"
+  phase_3: "機械学習AI実装"
+  phase_4: "GUI実装"
+  phase_5: "統合テスト・調整"
+
+reference_projects:
+  - "HanoiTower++ (checkpoint, config管理パターン)"
+
+notes: |
+  - mahjongライブラリで向聴数計算を行う
+  - GPU学習はRTX3060以上を想定
+  - 電源断保護機能を全モジュールに実装
+  - 実装ログは_docs/yyyy-mm-dd_機能名.mdに自動保存
+
